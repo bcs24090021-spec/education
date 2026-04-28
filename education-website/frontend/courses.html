@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Education Hub | Course Modules</title>
+    <meta name="description" content="Browse all available course modules — lecture videos, notes, and quizzes." />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+    <style>
+      .course-hero {
+        background: linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(168,85,247,0.08) 100%);
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        padding: 48px 0 36px;
+        margin-bottom: 0;
+      }
+      .course-grid { display: grid; grid-template-columns: 1fr 300px; gap: 28px; align-items: start; }
+      .course-card {
+        background: var(--surface);
+        border: 1px solid var(--surface-border);
+        border-radius: var(--radius);
+        backdrop-filter: blur(12px);
+        padding: 24px 28px;
+        transition: border-color 0.2s, transform 0.2s;
+        position: relative;
+        overflow: hidden;
+      }
+      .course-card:hover { border-color: rgba(129,140,248,0.35); transform: translateY(-2px); }
+      .course-card::before {
+        content:''; position:absolute; top:0; left:0; right:0; height:3px;
+        background: linear-gradient(90deg,#6366f1,#a855f7);
+        border-radius: 99px 99px 0 0;
+        opacity: 0; transition: opacity 0.2s;
+      }
+      .course-card:hover::before { opacity:1; }
+      .course-card-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px; }
+      .course-name { font-family:'Outfit',sans-serif; font-size:1.15rem; font-weight:700; margin:0; }
+      .course-meta { display:flex; flex-wrap:wrap; gap:10px; font-size:0.82rem; color:var(--text-muted); margin:8px 0 16px; }
+      .course-meta span { display:flex; align-items:center; gap:4px; }
+      .course-content-pills { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+      .content-pill {
+        padding:4px 12px; border-radius:99px; font-size:0.78rem; font-weight:700;
+        display:inline-flex; align-items:center; gap:5px;
+      }
+      .content-pill.video { background:rgba(99,102,241,0.15); color:#a5b4fc; }
+      .content-pill.note  { background:rgba(239,68,68,0.12); color:#f87171; }
+      .content-pill.quiz  { background:rgba(168,85,247,0.15); color:#c084fc; }
+      .course-desc { font-size:0.9rem; color:var(--text-muted); margin-bottom:18px; line-height:1.6; }
+      .course-actions { display:flex; gap:10px; flex-wrap:wrap; }
+      .sidebar-card {
+        background: var(--surface); border: 1px solid var(--surface-border);
+        border-radius: var(--radius); backdrop-filter:blur(12px); padding:24px;
+        position:sticky; top:90px;
+      }
+      .sidebar-card h3 { font-size:1rem; margin:0 0 16px; }
+      .progress-mini { display:flex; flex-direction:column; gap:12px; }
+      .progress-mini-item { display:flex; flex-direction:column; gap:5px; }
+      .prog-bar { height:6px; background:rgba(255,255,255,0.08); border-radius:99px; overflow:hidden; }
+      .prog-fill { height:100%; background:linear-gradient(90deg,#6366f1,#a855f7); border-radius:99px; transition:width 0.8s ease; }
+      .filter-bar {
+        display:flex; gap:12px; flex-wrap:wrap; align-items:center;
+        margin-bottom:24px; padding:20px 0;
+      }
+      .filter-bar input { flex:1; min-width:200px; }
+      .empty-state { text-align:center; padding:60px 20px; color:var(--text-muted); }
+      .subject-pill-btn {
+        padding:5px 14px; border-radius:99px; font-size:0.82rem; font-weight:600;
+        border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.03);
+        cursor:pointer; color:var(--text-muted); transition:all 0.2s;
+      }
+      .subject-pill-btn:hover,.subject-pill-btn.active { background:rgba(129,140,248,0.15); border-color:rgba(129,140,248,0.4); color:#a5b4fc; }
+      @media(max-width:900px){ .course-grid{ grid-template-columns:1fr; } }
+    </style>
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="container top-nav-inner">
+        <div class="brand">Education Hub <small>Undergraduate Learning Platform</small></div>
+        <nav class="nav-links">
+          <a class="nav-link" href="./index.html">Home</a>
+          <a class="nav-link active" href="./courses.html">Courses</a>
+          <a class="nav-link" href="./portal.html">Student Portal</a>
+          <a class="nav-link" href="./forum.html">Forum</a>
+          <a class="nav-link" href="./bookstore.html">Bookstore</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <div class="course-hero">
+      <div class="container">
+        <h1 style="margin:0 0 8px;">Course Modules</h1>
+        <p class="muted" style="margin:0;font-size:1rem;">Access lecture videos, notes, and interactive quizzes uploaded by your instructors.</p>
+        <div style="display:flex;gap:24px;margin-top:20px;">
+          <span style="font-size:0.85rem;color:var(--text-muted);">📚 <strong id="heroCourses" style="color:#fff;">—</strong> Courses</span>
+          <span style="font-size:0.85rem;color:var(--text-muted);">🎬 <strong id="heroVideos" style="color:#fff;">—</strong> Videos</span>
+          <span style="font-size:0.85rem;color:var(--text-muted);">📄 <strong id="heroNotes" style="color:#fff;">—</strong> Notes</span>
+          <span style="font-size:0.85rem;color:var(--text-muted);">🧪 <strong id="heroQuizzes" style="color:#fff;">—</strong> Quizzes</span>
+        </div>
+      </div>
+    </div>
+
+    <main style="padding:36px 0;">
+      <div class="container">
+        <div class="course-grid">
+          <!-- LEFT -->
+          <section>
+            <!-- Filter bar -->
+            <div class="filter-bar">
+              <input id="courseSearch" type="text" placeholder="Search by course name or code…" />
+              <div id="subjectPills" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+            </div>
+
+            <!-- Course list -->
+            <div id="courseList" style="display:flex;flex-direction:column;gap:20px;"></div>
+          </section>
+
+          <!-- RIGHT: sidebar -->
+          <aside>
+            <div class="sidebar-card">
+              <h3>📊 My Progress</h3>
+              <div class="progress-mini" id="progressSidebar">
+                <p class="muted" style="font-size:0.88rem;"><a href="./portal.html" style="color:var(--primary);">Log in</a> to see your progress.</p>
+              </div>
+            </div>
+
+            <div class="sidebar-card" style="margin-top:20px;">
+              <h3>🔥 Recently Added</h3>
+              <div id="recentContent" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <script src="./assets/js/api.js"></script>
+    <script src="./assets/js/courses.js"></script>
+  </script>
+  </body>
+</html>

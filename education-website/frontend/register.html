@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Education Hub | Create Account</title>
+    <meta name="description" content="Register for the Education Hub student portal to access courses, track progress, and join discussions." />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+    <link rel="stylesheet" href="./assets/css/portal.css" />
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="container top-nav-inner">
+        <div class="brand">Education Hub <small>Undergraduate Learning Platform</small></div>
+        <nav class="nav-links">
+          <a class="nav-link" href="./index.html">Home</a>
+          <a class="nav-link" href="./courses.html">Courses</a>
+          <a class="nav-link active" href="./portal.html">Student Portal</a>
+          <a class="nav-link" href="./forum.html">Forum</a>
+          <a class="nav-link" href="./bookstore.html">Bookstore</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="auth-wrapper">
+      <article class="panel auth-card">
+        <div class="auth-logo">
+          <div class="logo-icon">+</div>
+          <h1>Create Account</h1>
+          <p>Join Education Hub with a real backend account</p>
+        </div>
+
+        <p id="regError" class="auth-error" role="alert" style="display:none;"></p>
+        <p id="regSuccess" class="message ok" style="display:none;">Account created. Redirecting to your portal...</p>
+
+        <form id="registerForm" class="auth-form" novalidate>
+          <div class="form-group">
+            <label for="regName">Full Name</label>
+            <input id="regName" type="text" placeholder="e.g. Ahmad bin Ali" required />
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Student Email</label>
+            <input id="regEmail" type="email" placeholder="student@university.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="regStudentId">Student ID</label>
+            <input id="regStudentId" type="text" placeholder="e.g. S20240101" />
+          </div>
+          <div class="form-group">
+            <label for="regProgram">Programme</label>
+            <input id="regProgram" type="text" placeholder="e.g. Computer Science" />
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Password</label>
+            <input id="regPassword" type="password" placeholder="Min. 8 characters" required />
+          </div>
+          <div class="form-group">
+            <label for="regConfirm">Confirm Password</label>
+            <input id="regConfirm" type="password" placeholder="Repeat your password" required />
+          </div>
+          <label style="display:flex; align-items:flex-start; gap:10px; font-size:0.88rem; color:var(--text-muted); cursor:pointer;">
+            <input id="regTerms" type="checkbox" style="width:auto; margin-top:2px;" required />
+            I agree to the Terms & Conditions
+          </label>
+          <button type="submit" id="regBtn" class="btn btn-primary auth-submit">
+            <span id="regBtnLabel">Create Account</span>
+            <svg id="regSpinner" class="spinner hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+            </svg>
+          </button>
+        </form>
+
+        <p class="auth-footer" style="margin-top:24px;">Already have an account? <a href="./portal.html">Login here</a></p>
+      </article>
+    </div>
+
+    <script src="./assets/js/config.js"></script>
+    <script src="./assets/js/api.js"></script>
+    <script>
+      document.getElementById('registerForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const errEl = document.getElementById('regError');
+        const succEl = document.getElementById('regSuccess');
+        errEl.style.display = 'none';
+        succEl.style.display = 'none';
+
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const studentId = document.getElementById('regStudentId').value.trim();
+        const program = document.getElementById('regProgram').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const confirm = document.getElementById('regConfirm').value;
+        const terms = document.getElementById('regTerms').checked;
+
+        if (!name || !email || password.length < 8 || password !== confirm || !terms) {
+          errEl.textContent = 'Please complete the form correctly before submitting.';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        const btn = document.getElementById('regBtn');
+        document.getElementById('regBtnLabel').textContent = 'Creating account...';
+        document.getElementById('regSpinner').classList.remove('hidden');
+        btn.disabled = true;
+
+        try {
+          const username = email.split('@')[0].replace(/[^a-zA-Z0-9._-]/g, '.');
+          const result = await AuthAPI.register({
+            username,
+            name,
+            email,
+            password,
+            studentId,
+            program,
+            year: 1,
+          });
+          Auth.setSession(result.token, result.user);
+          succEl.style.display = 'block';
+          setTimeout(() => { window.location.href = './portal.html'; }, 1000);
+        } catch (error) {
+          errEl.textContent = error.message || 'Registration failed.';
+          errEl.style.display = 'block';
+        } finally {
+          document.getElementById('regBtnLabel').textContent = 'Create Account';
+          document.getElementById('regSpinner').classList.add('hidden');
+          btn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

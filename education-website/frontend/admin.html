@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Education Hub | Admin Dashboard</title>
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+</head>
+
+<body>
+  <header class="top-nav">
+    <div class="container top-nav-inner">
+      <div class="brand">
+        Education Hub
+        <small>Admin Console</small>
+      </div>
+      <nav class="nav-links">
+        <a class="nav-link" href="./index.html">Back to Site</a>
+        <a class="nav-link active" href="./admin.html">Dashboard</a>
+        <a class="nav-link" href="./admin-users.html">Users</a>
+        <a class="nav-link" href="./moderator.html">Forum Moderation</a>
+        <a class="nav-link" href="./admin-courses.html">Course Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-heading" style="text-align: left; margin-bottom: 32px;">
+        <h1>Admin Dashboard</h1>
+        <p>Manage users, courses, and bookstore inventory from one central hub.</p>
+      </div>
+
+      <div class="stats" style="margin-bottom: 48px;">
+        <div class="stat">
+          <strong id="adminStatStudents">0</strong>
+          <span class="muted">Total Students</span>
+        </div>
+        <div class="stat">
+          <strong id="adminStatCourses">0</strong>
+          <span class="muted">Active Courses</span>
+        </div>
+        <div class="stat">
+          <strong id="adminStatRevenue">RM 0</strong>
+          <span class="muted">Bookstore Revenue</span>
+        </div>
+      </div>
+
+      <div class="cards">
+        <article class="panel card">
+          <h3>Manage Users</h3>
+          <p class="muted">View, edit, suspend, or remove student and instructor accounts.</p>
+          <br>
+          <a class="btn btn-outline" style="width: 100%" href="./admin-users.html">View Users</a>
+        </article>
+
+        <article class="panel card">
+          <h3>Course Content</h3>
+          <p class="muted">Upload new lecture videos, notes, and create quizzes.</p>
+          <br>
+          <a class="btn btn-outline" style="width: 100%" href="./admin-courses.html">Manage Courses</a>
+        </article>
+
+        <article class="panel card">
+          <h3>Bookstore Inventory</h3>
+          <p class="muted">Add new books, update pricing, and manage stock levels.</p>
+          <br>
+          <a class="btn btn-outline" style="width: 100%" href="./admin-bookstore.html#books">Manage Books</a>
+        </article>
+
+        <article class="panel card">
+          <h3>Order Management</h3>
+          <p class="muted">Review recent bookstore orders and update shipping status.</p>
+          <br>
+          <a class="btn btn-outline" style="width: 100%" href="./admin-bookstore.html#orders">View Orders</a>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <script src="./assets/js/config.js"></script>
+  <script src="./assets/js/api.js"></script>
+  <script>
+    StatsAPI.get()
+      .then((response) => {
+        const data = response.data || {};
+        document.getElementById('adminStatStudents').textContent = data.students || 0;
+        document.getElementById('adminStatCourses').textContent = data.courses || 0;
+        document.getElementById('adminStatRevenue').textContent = `RM ${data.orders || 0}`;
+      })
+      .catch(() => {});
+  </script>
+
+</body>
+
+</html>

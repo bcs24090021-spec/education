@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Education Hub | Course Detail</title>
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+    <style>
+      .course-shell {
+        padding: 36px 0 60px;
+      }
+      .course-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 28px;
+        align-items: start;
+      }
+      .course-hero-card,
+      .course-section,
+      .course-sidebar-card {
+        background: var(--surface);
+        border: 1px solid var(--surface-border);
+        border-radius: var(--radius);
+        backdrop-filter: blur(12px);
+        box-shadow: var(--shadow-sm);
+      }
+      .course-hero-card {
+        padding: 28px;
+        margin-bottom: 22px;
+      }
+      .course-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(129, 140, 248, 0.14);
+        color: #c7d2fe;
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      .course-hero-card h1 {
+        margin: 0 0 10px;
+        font-size: clamp(2rem, 4vw, 2.8rem);
+      }
+      .course-hero-card p {
+        margin: 0;
+      }
+      .course-meta-row,
+      .course-stat-row,
+      .course-tab-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .course-meta-row {
+        margin: 18px 0;
+      }
+      .course-meta-chip,
+      .course-tab-btn {
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-muted);
+      }
+      .course-meta-chip {
+        padding: 7px 14px;
+        font-size: 0.85rem;
+      }
+      .course-stat-row {
+        margin-top: 22px;
+      }
+      .course-stat {
+        flex: 1 1 150px;
+        min-width: 140px;
+        padding: 16px 18px;
+        border-radius: var(--radius-sm);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .course-stat strong {
+        display: block;
+        font-size: 1.35rem;
+        color: #fff;
+      }
+      .course-stat span {
+        color: var(--text-muted);
+        font-size: 0.82rem;
+      }
+      .course-tab-row {
+        margin-bottom: 22px;
+      }
+      .course-tab-btn {
+        padding: 10px 16px;
+        font: inherit;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .course-tab-btn:hover,
+      .course-tab-btn.active {
+        color: #fff;
+        background: rgba(129, 140, 248, 0.16);
+        border-color: rgba(129, 140, 248, 0.35);
+      }
+      .course-sections {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .course-section {
+        padding: 24px;
+      }
+      .course-section-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 18px;
+      }
+      .course-section-header h2 {
+        margin: 0 0 6px;
+        font-size: 1.3rem;
+      }
+      .course-section-header p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+      .course-badge {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .course-badge.video {
+        background: rgba(99, 102, 241, 0.16);
+        color: #a5b4fc;
+      }
+      .course-badge.note {
+        background: rgba(239, 68, 68, 0.14);
+        color: #fca5a5;
+      }
+      .course-badge.quiz {
+        background: rgba(168, 85, 247, 0.16);
+        color: #d8b4fe;
+      }
+      .resource-grid {
+        display: grid;
+        gap: 16px;
+      }
+      .resource-card {
+        padding: 18px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .resource-card.selected {
+        border-color: rgba(129, 140, 248, 0.45);
+        box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.2);
+      }
+      .resource-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+        margin-bottom: 10px;
+      }
+      .resource-top h3 {
+        margin: 0 0 6px;
+        font-size: 1.02rem;
+      }
+      .resource-meta {
+        color: var(--text-muted);
+        font-size: 0.84rem;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .resource-description {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+        margin: 0 0 14px;
+      }
+      .resource-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .quiz-list {
+        display: grid;
+        gap: 12px;
+      }
+      .quiz-item {
+        padding: 14px;
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.38);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .quiz-item.correct-answer {
+        border-color: rgba(16, 185, 129, 0.28);
+        background: rgba(16, 185, 129, 0.08);
+      }
+      .quiz-item.wrong-answer {
+        border-color: rgba(239, 68, 68, 0.28);
+        background: rgba(239, 68, 68, 0.08);
+      }
+      .quiz-item strong {
+        display: block;
+        margin-bottom: 10px;
+      }
+      .quiz-option {
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-muted);
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid transparent;
+      }
+      .quiz-option input {
+        width: auto;
+        margin: 0;
+        accent-color: var(--primary);
+      }
+      .quiz-option.selected {
+        border-color: rgba(129, 140, 248, 0.35);
+        background: rgba(129, 140, 248, 0.12);
+        color: #e2e8f0;
+      }
+      .quiz-option.correct {
+        background: rgba(16, 185, 129, 0.12);
+        color: #6ee7b7;
+        border: 1px solid rgba(16, 185, 129, 0.22);
+      }
+      .quiz-option.incorrect {
+        background: rgba(239, 68, 68, 0.12);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.22);
+      }
+      .quiz-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-top: 16px;
+      }
+      .quiz-feedback {
+        padding: 12px 14px;
+        border-radius: 12px;
+        margin-top: 14px;
+        font-size: 0.92rem;
+      }
+      .quiz-feedback.ok {
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.22);
+        color: #6ee7b7;
+      }
+      .quiz-feedback.error {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.22);
+        color: #fca5a5;
+      }
+      .empty-resource {
+        padding: 24px 18px;
+        border-radius: 14px;
+        text-align: center;
+        color: var(--text-muted);
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px dashed rgba(255, 255, 255, 0.08);
+      }
+      .course-sidebar-card {
+        padding: 22px;
+        position: sticky;
+        top: 90px;
+      }
+      .course-sidebar-card h3 {
+        margin: 0 0 14px;
+      }
+      .outline-list,
+      .summary-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .outline-link,
+      .summary-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .outline-link {
+        color: inherit;
+      }
+      .outline-link:hover {
+        border-color: rgba(129, 140, 248, 0.3);
+        background: rgba(129, 140, 248, 0.08);
+      }
+      .summary-item span:last-child,
+      .outline-link span:last-child {
+        color: var(--text-muted);
+      }
+      @media (max-width: 960px) {
+        .course-layout {
+          grid-template-columns: 1fr;
+        }
+        .course-sidebar-card {
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="container top-nav-inner">
+        <div class="brand">Education Hub <small>Course Detail</small></div>
+        <nav class="nav-links">
+          <a class="nav-link" href="./index.html">Home</a>
+          <a class="nav-link active" href="./courses.html">Courses</a>
+          <a class="nav-link" href="./portal.html">Student Portal</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="course-shell">
+      <div class="container">
+        <p id="courseStatus" class="message" style="display:none;"></p>
+        <div class="course-layout">
+          <section>
+            <div id="courseHero" class="course-hero-card"></div>
+            <div class="course-tab-row">
+              <button class="course-tab-btn active" data-target="videosSection">Videos</button>
+              <button class="course-tab-btn" data-target="notesSection">Notes</button>
+              <button class="course-tab-btn" data-target="quizSection">Quiz</button>
+            </div>
+            <div id="courseSections" class="course-sections"></div>
+          </section>
+
+          <aside>
+            <div class="course-sidebar-card">
+              <h3>Course Outline</h3>
+              <div id="courseOutline" class="outline-list"></div>
+            </div>
+            <div class="course-sidebar-card" style="margin-top:20px;">
+              <h3>Quick Summary</h3>
+              <div id="courseSummary" class="summary-list"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <script src="./assets/js/config.js"></script>
+    <script src="./assets/js/api.js"></script>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      const selectedContentId = params.get('content') || '';
+      const quizResults = {};
+
+      function esc(value) {
+        return String(value || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function normalizeType(type) {
+        return {
+          video_tutorial: 'video',
+          lecture_note: 'note',
+          interactive_quiz: 'quiz',
+        }[type] || 'note';
+      }
+
+      function getTypeLabel(type) {
+        return {
+          video: 'Video',
+          note: 'Notes',
+          quiz: 'Quiz',
+        }[type] || 'Resource';
+      }
+
+      function groupContent(content) {
+        return {
+          videos: content.filter((item) => normalizeType(item.resource_type) === 'video'),
+          notes: content.filter((item) => normalizeType(item.resource_type) === 'note'),
+          quizzes: content.filter((item) => normalizeType(item.resource_type) === 'quiz'),
+        };
+      }
+
+      function renderHero(course, grouped) {
+        const totalItems = (course.content || []).length;
+        document.getElementById('courseHero').innerHTML = `
+          <div class="course-kicker">${esc(course.code || 'Course')} learning space</div>
+          <h1>${esc(course.name || 'Course')}</h1>
+          <p class="muted">${esc(course.description || 'Open this course to explore lecture videos, notes, and short quiz activities in one place.')}</p>
+          <div class="course-meta-row">
+            <span class="course-meta-chip">${esc(course.subject || 'General')}</span>
+            <span class="course-meta-chip">${esc(course.instructor || 'Education Hub')}</span>
+            <span class="course-meta-chip">${Number(course.credits || 0)} credits</span>
+          </div>
+          <div class="course-stat-row">
+            <div class="course-stat"><strong>${grouped.videos.length}</strong><span>Video Lessons</span></div>
+            <div class="course-stat"><strong>${grouped.notes.length}</strong><span>Notes & Materials</span></div>
+            <div class="course-stat"><strong>${grouped.quizzes.length}</strong><span>Small Quiz</span></div>
+            <div class="course-stat"><strong>${totalItems}</strong><span>Total Learning Items</span></div>
+          </div>`;
+      }
+
+      function buildResourceCard(item, type) {
+        const selectedClass = item._id === selectedContentId ? ' selected' : '';
+        const actionLabel = type === 'video' ? 'Watch Video' : 'Download Notes';
+        const extraMeta = [];
+        if (item.week_label) extraMeta.push(esc(item.week_label));
+        if (item.module_title) extraMeta.push(esc(item.module_title));
+        if (item.duration && type === 'video') extraMeta.push(esc(item.duration));
+        if (item.file_name && type === 'note') extraMeta.push(esc(item.file_name));
+
+        return `
+          <article id="content-${esc(item._id)}" class="resource-card${selectedClass}">
+            <div class="resource-top">
+              <div>
+                <h3>${esc(item.title)}</h3>
+                <div class="resource-meta">
+                  <span>${getTypeLabel(type)}</span>
+                  ${extraMeta.map((meta) => `<span>${meta}</span>`).join('')}
+                </div>
+              </div>
+              <span class="course-badge ${type}">${getTypeLabel(type)}</span>
+            </div>
+            <p class="resource-description">${esc(item.description || 'This resource is ready for students to review inside the course page.')}</p>
+            ${item.content_url ? `<div class="resource-actions"><a class="btn btn-outline" href="${esc(item.content_url)}" ${type === 'note' ? `download="${esc(item.file_name || item.title || 'lecture-notes.pdf')}"` : 'target="_blank" rel="noopener"'}>${actionLabel}</a></div>` : ''}
+          </article>`;
+      }
+
+      function buildQuizCard(item) {
+        const questions = item.quiz_questions || [];
+        const result = quizResults[item._id] || null;
+        return `
+          <article id="content-${esc(item._id)}" class="resource-card${item._id === selectedContentId ? ' selected' : ''}">
+            <div class="resource-top">
+              <div>
+                <h3>${esc(item.title)}</h3>
+                <div class="resource-meta">
+                  <span>Quiz</span>
+                  <span>${esc(item.week_label || item.module_title || 'General')}</span>
+                  <span>${questions.length} questions</span>
+                </div>
+              </div>
+              <span class="course-badge quiz">Quiz</span>
+            </div>
+            <p class="resource-description">${esc(item.description || 'A short quiz to help students check their understanding.')}</p>
+            ${
+              questions.length
+                ? `<div class="quiz-list">
+                    ${questions
+                      .map(
+                        (question, index) => {
+                          const selected = result?.answers?.[index];
+                          const correct = Number(question.correct || 0);
+                          const questionState = result
+                            ? selected === correct
+                              ? 'correct-answer'
+                              : 'wrong-answer'
+                            : '';
+                          return `
+                          <div class="quiz-item ${questionState}">
+                            <strong>Q${index + 1}. ${esc(question.question || 'Question')}</strong>
+                            ${(question.options || [])
+                              .map(
+                                (option, optionIndex) => {
+                                  const optionClasses = ['quiz-option'];
+                                  if (!result && selected === optionIndex) optionClasses.push('selected');
+                                  if (result && optionIndex === correct) optionClasses.push('correct');
+                                  if (result && selected === optionIndex && optionIndex !== correct) optionClasses.push('incorrect');
+                                  return `
+                                  <label class="${optionClasses.join(' ')}">
+                                    <input
+                                      type="radio"
+                                      name="quiz-${esc(item._id)}-${index}"
+                                      value="${optionIndex}"
+                                      ${selected === optionIndex ? 'checked' : ''}
+                                      ${result ? 'disabled' : ''}
+                                    />
+                                    <span>${String.fromCharCode(65 + optionIndex)}. ${esc(option)}</span>
+                                  </label>`;
+                                }
+                              )
+                              .join('')}
+                          </div>`;
+                        }
+                      )
+                      .join('')}
+                  </div>
+                  <div class="quiz-actions">
+                    ${result
+                      ? `<button type="button" class="btn btn-outline retry-quiz-btn" data-quiz-id="${esc(item._id)}">Try Again</button>`
+                      : `<button type="button" class="btn btn-primary submit-quiz-btn" data-quiz-id="${esc(item._id)}">Check Answers</button>`}
+                  </div>
+                  ${
+                    result
+                      ? `<div class="quiz-feedback ${result.score === questions.length ? 'ok' : 'error'}">
+                          You got ${result.score} out of ${questions.length} correct.
+                        </div>`
+                      : ''
+                  }`
+                : '<div class="empty-resource">Quiz questions will appear here once they are added.</div>'
+            }
+          </article>`;
+      }
+
+      function buildSection(id, title, text, type, items) {
+        const badgeText = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+        const inner = items.length
+          ? `<div class="resource-grid">${
+              type === 'quiz'
+                ? items.map((item) => buildQuizCard(item)).join('')
+                : items.map((item) => buildResourceCard(item, type)).join('')
+            }</div>`
+          : `<div class="empty-resource">No ${title.toLowerCase()} available yet for this course.</div>`;
+
+        return `
+          <section id="${id}" class="course-section">
+            <div class="course-section-header">
+              <div>
+                <h2>${title}</h2>
+                <p>${text}</p>
+              </div>
+              <span class="course-badge ${type}">${badgeText}</span>
+            </div>
+            ${inner}
+          </section>`;
+      }
+
+      function renderSections(course, grouped) {
+        document.getElementById('courseSections').innerHTML = [
+          buildSection('videosSection', 'Lecture Videos', 'Students can watch the lesson videos for each module here.', 'video', grouped.videos),
+          buildSection('notesSection', 'Lecture Notes', 'Students can open notes, slides, and supporting reading materials here.', 'note', grouped.notes),
+          buildSection('quizSection', 'Small Quiz', 'Students can answer the quiz questions and check whether their choices are correct.', 'quiz', grouped.quizzes),
+        ].join('');
+      }
+
+      function getQuizById(course, quizId) {
+        return (course.content || []).find((item) => item._id === quizId && normalizeType(item.resource_type) === 'quiz');
+      }
+
+      function bindQuizActions(course) {
+        document.querySelectorAll('.submit-quiz-btn').forEach((button) => {
+          button.addEventListener('click', () => {
+            const quizId = button.dataset.quizId;
+            const quiz = getQuizById(course, quizId);
+            if (!quiz) return;
+
+            const questions = quiz.quiz_questions || [];
+            const answers = [];
+
+            for (let index = 0; index < questions.length; index += 1) {
+              const selected = document.querySelector(`input[name="quiz-${quizId}-${index}"]:checked`);
+              if (!selected) {
+                showMsg('courseStatus', `Answer all questions in "${quiz.title}" before checking.`, 'error');
+                return;
+              }
+              answers.push(Number(selected.value));
+            }
+
+            const score = questions.reduce(
+              (sum, question, index) => sum + (answers[index] === Number(question.correct || 0) ? 1 : 0),
+              0
+            );
+
+            quizResults[quizId] = { answers, score };
+            showMsg('courseStatus', '');
+            const grouped = groupContent(course.content || []);
+            renderSections(course, grouped);
+            bindQuizActions(course);
+          });
+        });
+
+        document.querySelectorAll('.retry-quiz-btn').forEach((button) => {
+          button.addEventListener('click', () => {
+            delete quizResults[button.dataset.quizId];
+            showMsg('courseStatus', '');
+            const grouped = groupContent(course.content || []);
+            renderSections(course, grouped);
+            bindQuizActions(course);
+          });
+        });
+      }
+
+      function renderSidebar(course, grouped) {
+        const outlineItems = [
+          { id: 'videosSection', label: 'Videos', count: grouped.videos.length },
+          { id: 'notesSection', label: 'Notes', count: grouped.notes.length },
+          { id: 'quizSection', label: 'Quiz', count: grouped.quizzes.length },
+        ];
+
+        document.getElementById('courseOutline').innerHTML = outlineItems
+          .map(
+            (item) => `
+              <a href="#${item.id}" class="outline-link">
+                <span>${item.label}</span>
+                <span>${item.count}</span>
+              </a>`
+          )
+          .join('');
+
+        document.getElementById('courseSummary').innerHTML = `
+          <div class="summary-item"><span>Course Code</span><span>${esc(course.code || '-')}</span></div>
+          <div class="summary-item"><span>Instructor</span><span>${esc(course.instructor || 'Education Hub')}</span></div>
+          <div class="summary-item"><span>Subject</span><span>${esc(course.subject || 'General')}</span></div>
+          <div class="summary-item"><span>Credits</span><span>${Number(course.credits || 0)}</span></div>`;
+      }
+
+      function bindTabs() {
+        document.querySelectorAll('.course-tab-btn').forEach((button) => {
+          button.addEventListener('click', () => {
+            document.querySelectorAll('.course-tab-btn').forEach((item) => item.classList.remove('active'));
+            button.classList.add('active');
+            document.getElementById(button.dataset.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+
+      function revealSelectedContent() {
+        if (!selectedContentId) return;
+        const selected = document.getElementById(`content-${selectedContentId}`);
+        if (selected) {
+          selected.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      async function loadCourse() {
+        if (!id) {
+          showMsg('courseStatus', 'Missing course id.', 'error');
+          return;
+        }
+
+        try {
+          const response = await CoursesAPI.list();
+          const course = (response.data || []).find((item) => item._id === id);
+          if (!course) throw new Error('Course not found.');
+
+          const grouped = groupContent(course.content || []);
+          document.title = `Education Hub | ${course.name}`;
+          renderHero(course, grouped);
+          renderSections(course, grouped);
+          renderSidebar(course, grouped);
+          bindTabs();
+          bindQuizActions(course);
+          revealSelectedContent();
+        } catch (error) {
+          showMsg('courseStatus', error.message || 'Unable to load course.', 'error');
+        }
+      }
+
+      loadCourse();
+    </script>
+  </body>
+</html>

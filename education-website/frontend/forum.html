@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Education Hub | Discussion Forum</title>
+  <meta name="description" content="Student discussion forum — ask questions, share knowledge, and connect with peers."/>
+  <link rel="stylesheet" href="./assets/css/styles.css"/>
+  <style>
+    /* ---- Post card ---- */
+    .post-card {
+      background:var(--surface); border:1px solid var(--surface-border);
+      border-radius:var(--radius); backdrop-filter:blur(12px);
+      padding:22px 26px; transition:border-color 0.2s,transform 0.2s;
+      margin-bottom:16px;
+    }
+    .post-card:hover { border-color:rgba(129,140,248,0.3); transform:translateY(-1px); }
+    .post-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+    .post-title  { font-size:1.1rem; font-weight:700; margin:0 0 4px; cursor:pointer; }
+    .post-title:hover { color:#a5b4fc; }
+    .post-body   { font-size:0.9rem; color:var(--text-muted); line-height:1.65; margin-bottom:14px; }
+    .post-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    .post-meta   { font-size:0.82rem; color:var(--text-muted); display:flex; align-items:center; gap:6px; }
+    .post-meta .avatar-sm {
+      width:26px; height:26px; border-radius:50%;
+      background:linear-gradient(135deg,#6366f1,#a855f7);
+      display:inline-flex; align-items:center; justify-content:center;
+      font-size:0.7rem; font-weight:800; color:#fff; flex-shrink:0;
+    }
+    .post-actions { display:flex; gap:8px; }
+    .action-btn {
+      background:none; border:1px solid rgba(255,255,255,0.08);
+      border-radius:99px; padding:4px 12px; font-size:0.8rem;
+      color:var(--text-muted); cursor:pointer; display:flex; align-items:center; gap:5px;
+      transition:all 0.2s;
+    }
+    .action-btn:hover { background:rgba(129,140,248,0.1); border-color:rgba(129,140,248,0.3); color:#fff; }
+    .action-btn.liked { color:#f87171; border-color:rgba(248,113,113,0.3); }
+    /* ---- Replies ---- */
+    .replies-section { margin-top:14px; border-top:1px solid rgba(255,255,255,0.06); padding-top:14px; display:none; }
+    .replies-section.open { display:block; }
+    .reply-item { display:flex; gap:10px; margin-bottom:12px; }
+    .reply-body { flex:1; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:var(--radius-sm); padding:10px 14px; font-size:0.87rem; }
+    .reply-author { font-weight:700; font-size:0.8rem; margin-bottom:4px; color:#a5b4fc; }
+    .reply-text { color:var(--text-muted); line-height:1.5; }
+    .reply-input-row { display:flex; gap:8px; margin-top:10px; }
+    .reply-input-row input { flex:1; padding:8px 14px; font-size:0.88rem; }
+    /* ---- New Post Modal ---- */
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; z-index:1000; padding:16px; }
+    .modal-box { background:rgba(15,15,30,0.97); border:1px solid rgba(129,140,248,0.2); border-radius:var(--radius); padding:36px; width:100%; max-width:560px; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+    .modal-header h2 { margin:0; font-size:1.3rem; }
+    .modal-close { background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer; line-height:1; padding:0 4px; }
+    .modal-close:hover { color:#fff; }
+    .form-group { display:flex; flex-direction:column; gap:7px; margin-bottom:16px; }
+    .form-group label { font-size:0.82rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; }
+    .modal-footer { display:flex; justify-content:flex-end; gap:10px; margin-top:24px; }
+    /* ---- Toolbar ---- */
+    .forum-toolbar { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:24px; }
+    .forum-toolbar input { flex:1; min-width:180px; }
+    /* ---- Tags ---- */
+    .tag-filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .tag-btn { padding:5px 14px; border-radius:99px; font-size:0.8rem; font-weight:600; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.03); cursor:pointer; color:var(--text-muted); transition:all 0.2s; }
+    .tag-btn:hover,.tag-btn.active { background:rgba(129,140,248,0.15); border-color:rgba(129,140,248,0.4); color:#a5b4fc; }
+    /* ---- Sidebar ---- */
+    .sidebar-panel { background:var(--surface); border:1px solid var(--surface-border); border-radius:var(--radius); backdrop-filter:blur(12px); padding:20px 22px; margin-bottom:20px; }
+    .sidebar-panel h3 { font-size:0.95rem; margin:0 0 14px; }
+    .trend-item { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05); font-size:0.88rem; }
+    .trend-item:last-child { border-bottom:none; }
+    .user-info-box { display:flex; align-items:center; gap:12px; padding:12px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:var(--radius-sm); margin-bottom:20px; }
+    .guest-cta { font-size:0.85rem; color:var(--text-muted); text-align:center; padding:12px; }
+    .guest-cta a { color:var(--primary); font-weight:600; }
+    /* ---- Pill ---- */
+    .pill { padding:3px 10px; border-radius:99px; font-size:0.75rem; font-weight:700; display:inline-block; }
+    /* ---- Layout ---- */
+    .forum-layout { display:grid; grid-template-columns:1fr 280px; gap:24px; align-items:start; }
+    .new-post-banner { background:linear-gradient(135deg,rgba(99,102,241,0.12),rgba(168,85,247,0.08)); border:1px solid rgba(129,140,248,0.15); border-radius:var(--radius-sm); padding:14px 20px; display:flex; align-items:center; gap:14px; margin-bottom:20px; cursor:pointer; transition:border-color 0.2s; }
+    .new-post-banner:hover { border-color:rgba(129,140,248,0.35); }
+    .new-post-input { flex:1; background:rgba(255,255,255,0.04); border:none; border-radius:99px; padding:10px 18px; color:var(--text-muted); font-size:0.9rem; cursor:pointer; }
+    @media(max-width:800px){ .forum-layout{ grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="container top-nav-inner">
+      <div class="brand">Education Hub <small>Undergraduate Learning Platform</small></div>
+      <nav class="nav-links">
+        <a class="nav-link" href="./index.html">Home</a>
+        <a class="nav-link" href="./courses.html">Courses</a>
+        <a class="nav-link" href="./portal.html">Student Portal</a>
+        <a class="nav-link active" href="./forum.html">Forum</a>
+        <a class="nav-link" href="./bookstore.html">Bookstore</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div style="margin-bottom:28px;">
+        <h1 style="margin:0 0 6px;">Discussion Forum</h1>
+        <p class="muted" style="margin:0;">Peer-to-peer learning and Q&amp;A. Ask questions, share knowledge, and connect.</p>
+      </div>
+
+      <div class="forum-layout">
+        <!-- LEFT -->
+        <section>
+          <!-- New post banner -->
+          <div class="new-post-banner" id="newPostBanner">
+            <div id="bannerAvatar" class="avatar-sm" style="width:36px;height:36px;font-size:0.9rem;">?</div>
+            <div class="new-post-input" id="openModalBtn">What's on your mind? Start a discussion…</div>
+            <button class="btn btn-primary" style="padding:9px 18px;white-space:nowrap;" id="newDiscBtn">+ New Discussion</button>
+          </div>
+
+          <!-- Toolbar -->
+          <div class="forum-toolbar">
+            <input id="searchInput" type="text" placeholder="Search discussions…"/>
+            <select id="sortSelect" style="width:auto;min-width:150px;">
+              <option value="newest">Newest First</option>
+              <option value="popular">Most Replies</option>
+              <option value="liked">Most Liked</option>
+            </select>
+          </div>
+
+          <!-- Tag filters -->
+          <div class="tag-filter" id="tagFilter"></div>
+
+          <!-- Post list -->
+          <div id="postList"></div>
+
+          <p id="emptyMsg" style="display:none;text-align:center;color:var(--text-muted);padding:40px 0;">No discussions found.</p>
+        </section>
+
+        <!-- RIGHT Sidebar -->
+        <aside>
+          <div class="sidebar-panel" id="userBox">
+            <h3>👤 You</h3>
+            <div id="userBoxContent"></div>
+          </div>
+
+          <div class="sidebar-panel">
+            <h3>🔥 Trending Topics</h3>
+            <div id="trendingList"></div>
+          </div>
+
+          <div class="sidebar-panel">
+            <h3>📊 Forum Stats</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem;">
+              <div style="display:flex;justify-content:space-between;"><span class="muted">Total Posts</span><strong id="statPosts">0</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span class="muted">Active Members</span><strong id="statMembers">—</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span class="muted">Today's Posts</span><strong id="statToday">0</strong></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- ====== NEW DISCUSSION MODAL ====== -->
+  <div id="postModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>✏ New Discussion</h2>
+        <button class="modal-close" id="closeModal">&times;</button>
+      </div>
+      <div id="guestWarning" style="display:none;padding:12px 16px;border-radius:var(--radius-sm);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);color:#fbbf24;font-size:0.9rem;margin-bottom:16px;">
+        ⚠ You're posting as a <strong>Guest</strong>. <a href="./portal.html" style="color:#fbbf24;">Log in</a> to post with your name.
+      </div>
+      <div class="form-group">
+        <label for="postTitle">Title *</label>
+        <input id="postTitle" type="text" placeholder="What's your question or topic?"/>
+      </div>
+      <div class="form-group">
+        <label for="postBody">Description</label>
+        <textarea id="postBody" rows="4" style="resize:vertical;" placeholder="Provide more details…"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label for="postTag">Course Tag</label>
+          <input id="postTag" type="text" placeholder="e.g. CS101" list="tagDatalist"/>
+          <datalist id="tagDatalist"></datalist>
+        </div>
+        <div class="form-group">
+          <label for="postCategory">Category</label>
+          <select id="postCategory">
+            <option value="Question">Question</option>
+            <option value="Discussion">Discussion</option>
+            <option value="Announcement">Announcement</option>
+            <option value="Resource">Resource</option>
+          </select>
+        </div>
+      </div>
+      <p id="postModalMsg" style="display:none;font-size:0.88rem;color:#f87171;margin:8px 0 0;"></p>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="cancelModal">Cancel</button>
+        <button class="btn btn-primary" id="submitPost">Publish Post</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/js/config.js"></script>
+  <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/forum.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Education Hub | Book Detail</title>
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="container top-nav-inner">
+        <div class="brand">Education Hub <small>Bookstore</small></div>
+        <nav class="nav-links">
+          <a class="nav-link" href="./index.html">Home</a>
+          <a class="nav-link" href="./bookstore.html">Bookstore</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <div class="panel" style="padding:32px;">
+          <p id="bookStatus" class="message" style="display:none;"></p>
+          <div id="bookDetail"></div>
+        </div>
+      </div>
+    </main>
+
+    <script src="./assets/js/config.js"></script>
+    <script src="./assets/js/api.js"></script>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+
+      async function loadBook() {
+        if (!id) {
+          showMsg('bookStatus', 'Missing book id.', 'error');
+          return;
+        }
+        try {
+          const list = await BooksAPI.list();
+          const book = (list.data || []).find((item) => item._id === id);
+          if (!book) throw new Error('Book not found.');
+          document.title = `Education Hub | ${book.title}`;
+          document.getElementById('bookDetail').innerHTML = `
+            <h1 style="margin-top:0;font-size:2.2rem;">${book.title}</h1>
+            <p class="muted" style="font-size:1.05rem;">By ${book.author}</p>
+            <div style="display:flex;align-items:center;gap:16px;margin:20px 0;">
+              <span style="font-size:2rem;font-weight:700;color:#a855f7;">${formatMoney(book.price)}</span>
+              <span class="pill">${book.stock_quantity} in stock</span>
+            </div>
+            <p style="line-height:1.8;color:var(--text-muted);">${book.description || 'No description available.'}</p>
+            <div style="display:grid;gap:8px;margin-top:24px;">
+              <div><strong>Category:</strong> ${book.category}</div>
+              <div><strong>Publisher:</strong> ${book.publisher || '-'}</div>
+              <div><strong>Year:</strong> ${book.year || '-'}</div>
+              <div><strong>ISBN:</strong> ${book.isbn || '-'}</div>
+            </div>
+            <div style="margin-top:24px;"><a class="btn btn-primary" href="./bookstore.html">Back to Bookstore</a></div>`;
+        } catch (error) {
+          showMsg('bookStatus', error.message || 'Unable to load book.', 'error');
+        }
+      }
+
+      loadBook();
+    </script>
+  </body>
+</html>

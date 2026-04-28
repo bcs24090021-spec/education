@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Admin | Forum Moderation</title>
+  <meta name="description" content="Admin forum moderation console — review, delete, and manage student discussions."/>
+  <link rel="stylesheet" href="./assets/css/styles.css"/>
+  <link rel="stylesheet" href="./assets/css/admin-bookstore.css"/>
+  <style>
+    /* ---- Moderator extra styles ---- */
+    .mod-post-card {
+      background:var(--surface); border:1px solid var(--surface-border);
+      border-radius:var(--radius); padding:20px 24px; margin-bottom:14px;
+      transition:border-color 0.2s;
+    }
+    .mod-post-card.flagged { border-color:rgba(239,68,68,0.35); background:rgba(239,68,68,0.03); }
+    .mod-post-card.pinned  { border-color:rgba(245,158,11,0.35); background:rgba(245,158,11,0.03); }
+    .mod-post-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+    .mod-post-title  { font-size:1rem; font-weight:700; margin:0 0 4px; }
+    .mod-post-meta   { font-size:0.8rem; color:var(--text-muted); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .mod-post-body   { font-size:0.88rem; color:var(--text-muted); line-height:1.6; margin:10px 0; }
+    .mod-post-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+    .avatar-sm {
+      width:28px; height:28px; border-radius:50%;
+      background:linear-gradient(135deg,#6366f1,#a855f7);
+      display:inline-flex; align-items:center; justify-content:center;
+      font-size:0.72rem; font-weight:800; color:#fff; flex-shrink:0;
+    }
+
+    /* ---- Reply list in mod view ---- */
+    .mod-reply-item {
+      display:flex; gap:8px; padding:8px 12px;
+      background:rgba(255,255,255,0.02); border-radius:var(--radius-sm);
+      border:1px solid rgba(255,255,255,0.05); font-size:0.84rem; margin-bottom:6px;
+    }
+    .mod-reply-author { font-weight:700; color:#a5b4fc; font-size:0.78rem; margin-bottom:3px; }
+    .mod-reply-text   { color:var(--text-muted); }
+
+    /* ---- Stats bar ---- */
+    .mod-stats { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:28px; }
+    .mod-stat  { background:var(--surface); border:1px solid var(--surface-border); border-radius:var(--radius-sm); padding:14px 20px; flex:1; min-width:120px; }
+    .mod-stat strong { display:block; font-size:1.6rem; font-weight:800; font-family:'Outfit',sans-serif; }
+    .mod-stat span   { font-size:0.78rem; color:var(--text-muted); }
+
+    /* ---- Filter tabs ---- */
+    .filter-tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+    .filter-tab  { padding:7px 16px; border-radius:99px; font-size:0.82rem; font-weight:600; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.03); cursor:pointer; color:var(--text-muted); transition:all 0.2s; }
+    .filter-tab:hover,.filter-tab.active { background:rgba(129,140,248,0.15); border-color:rgba(129,140,248,0.4); color:#a5b4fc; }
+    .filter-tab.danger.active { background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.3); color:#f87171; }
+
+    /* ---- Edit modal ---- */
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.65); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; z-index:1000; padding:16px; }
+    .modal-box { background:rgba(15,15,30,0.97); border:1px solid rgba(129,140,248,0.2); border-radius:var(--radius); padding:32px; width:100%; max-width:560px; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    .modal-header h2 { margin:0; font-size:1.2rem; }
+    .modal-close { background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer; padding:0 4px; }
+    .modal-close:hover { color:#fff; }
+    .modal-footer { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+    .form-group { display:flex; flex-direction:column; gap:7px; margin-bottom:14px; }
+    .form-group label { font-size:0.78rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; }
+
+    .btn-danger { background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.3); }
+    .btn-danger:hover { background:rgba(239,68,68,0.25); }
+    .btn-warn { background:rgba(245,158,11,0.12); color:#fbbf24; border:1px solid rgba(245,158,11,0.25); }
+    .btn-warn:hover { background:rgba(245,158,11,0.2); }
+    .btn-success { background:rgba(16,185,129,0.12); color:#34d399; border:1px solid rgba(16,185,129,0.25); }
+    .btn-success:hover { background:rgba(16,185,129,0.2); }
+
+    .empty-mod { text-align:center; padding:60px 20px; color:var(--text-muted); }
+    .search-wrap { position:relative; flex:1; max-width:380px; }
+    .search-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:0.4; pointer-events:none; }
+    .search-wrap input { padding-left:36px; }
+    .bulk-bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 16px; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.2); border-radius:var(--radius-sm); margin-bottom:16px; font-size:0.88rem; }
+    .tag-badge { padding:2px 8px; border-radius:99px; font-size:0.75rem; font-weight:700; }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="container top-nav-inner">
+      <div class="brand">Education Hub <small>Admin — Forum Moderation</small></div>
+      <nav class="nav-links">
+        <a class="nav-link" href="./index.html">Home</a>
+        <a class="nav-link" href="./forum.html">Forum</a>
+        <a class="nav-link" href="./admin.html">Dashboard</a>
+        <a class="nav-link active" href="./moderator.html">Moderation</a>
+      </nav>
+      <div class="admin-identity"><span class="admin-badge">🛡 Admin</span></div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+
+      <!-- Page header -->
+      <div class="admin-page-header" style="margin-bottom:28px;">
+        <div>
+          <h1>Forum Moderation Console</h1>
+          <p class="muted">Review all student discussions, delete violations, edit posts, pin announcements, and manage replies.</p>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="mod-stats">
+        <div class="mod-stat"><strong id="sTotalPosts">0</strong><span>Total Posts</span></div>
+        <div class="mod-stat"><strong id="sFlagged">0</strong><span>Flagged Posts</span></div>
+        <div class="mod-stat"><strong id="sPinned">0</strong><span>Pinned Posts</span></div>
+        <div class="mod-stat"><strong id="sTotalReplies">0</strong><span>Total Replies</span></div>
+        <div class="mod-stat"><strong id="sAuthors">0</strong><span>Unique Authors</span></div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="panel-toolbar" style="margin-bottom:16px;">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="modSearch" type="text" placeholder="Search posts by title, author, or tag…"/>
+        </div>
+        <select id="modSort" style="width:auto;min-width:160px;">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="replies">Most Replies</option>
+          <option value="author">By Author</option>
+        </select>
+        <button id="addPostBtn" class="btn btn-primary" style="white-space:nowrap;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Create Post
+        </button>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="all">All Posts</button>
+        <button class="filter-tab" data-filter="pinned">📌 Pinned</button>
+        <button class="filter-tab danger" data-filter="flagged">🚩 Flagged</button>
+        <button class="filter-tab" data-filter="guest">👤 Guest Posts</button>
+      </div>
+
+      <!-- Bulk actions bar (shown when posts are selected) -->
+      <div id="bulkBar" class="bulk-bar" style="display:none;">
+        <span id="bulkCount">0 selected</span>
+        <button id="bulkDeleteBtn" class="btn btn-danger btn-icon" style="padding:6px 14px;font-size:0.82rem;">🗑 Delete Selected</button>
+        <button id="bulkFlagBtn" class="btn btn-warn btn-icon" style="padding:6px 14px;font-size:0.82rem;">🚩 Flag Selected</button>
+        <button id="bulkClearSelection" class="btn btn-outline btn-icon" style="padding:6px 14px;font-size:0.82rem;">✕ Clear</button>
+      </div>
+
+      <p id="modMsg" class="message" style="display:none;"></p>
+
+      <!-- Post list -->
+      <div id="modPostList"></div>
+
+    </div>
+  </main>
+
+  <!-- ====== EDIT POST MODAL ====== -->
+  <div id="editModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>✏ Edit Post</h2>
+        <button class="modal-close" id="closeEditModal">&times;</button>
+      </div>
+      <div class="form-group">
+        <label for="editTitle">Title</label>
+        <input id="editTitle" type="text"/>
+      </div>
+      <div class="form-group">
+        <label for="editBody">Body</label>
+        <textarea id="editBody" rows="4" style="resize:vertical;"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label for="editTag">Course Tag</label>
+          <input id="editTag" type="text" placeholder="e.g. CS101"/>
+        </div>
+        <div class="form-group">
+          <label for="editCategory">Category</label>
+          <select id="editCategory">
+            <option>Question</option>
+            <option>Discussion</option>
+            <option>Announcement</option>
+            <option>Resource</option>
+          </select>
+        </div>
+      </div>
+      <p id="editMsg" class="message" style="display:none;"></p>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="cancelEditModal">Cancel</button>
+        <button class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== CREATE POST MODAL ====== -->
+  <div id="createModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>📝 Create Post (as Admin)</h2>
+        <button class="modal-close" id="closeCreateModal">&times;</button>
+      </div>
+      <div class="form-group">
+        <label for="createTitle">Title *</label>
+        <input id="createTitle" type="text" placeholder="Post title…"/>
+      </div>
+      <div class="form-group">
+        <label for="createBody">Body</label>
+        <textarea id="createBody" rows="4" style="resize:vertical;" placeholder="Post content…"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label for="createTag">Course Tag</label>
+          <input id="createTag" type="text" placeholder="e.g. CS101"/>
+        </div>
+        <div class="form-group">
+          <label for="createCategory">Category</label>
+          <select id="createCategory">
+            <option>Question</option>
+            <option>Discussion</option>
+            <option>Announcement</option>
+            <option>Resource</option>
+          </select>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;cursor:pointer;margin-bottom:8px;">
+        <input id="createPinned" type="checkbox" style="width:auto;accent-color:#818cf8;"/>
+        📌 Pin this post (shown first to all users)
+      </label>
+      <p id="createMsg" class="message" style="display:none;"></p>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="cancelCreateModal">Cancel</button>
+        <button class="btn btn-primary" id="submitCreateBtn">Publish Post</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== DELETE CONFIRM MODAL ====== -->
+  <div id="delModal" class="modal-overlay" style="display:none;" role="dialog">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header">
+        <h2 style="color:#f87171;">⚠ Delete Post</h2>
+        <button class="modal-close del-close">&times;</button>
+      </div>
+      <div style="margin-bottom:16px;">
+        <p>Delete <strong id="delPostTitle">this post</strong> and all its replies?</p>
+        <p class="muted" style="font-size:0.85rem;">This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline del-close">Cancel</button>
+        <button class="btn btn-danger" id="confirmDelBtn">Delete Post</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== DELETE REPLY CONFIRM MODAL ====== -->
+  <div id="delReplyModal" class="modal-overlay" style="display:none;" role="dialog">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-header">
+        <h2 style="color:#f87171;">⚠ Delete Reply</h2>
+        <button class="modal-close delr-close">&times;</button>
+      </div>
+      <p>Remove this reply by <strong id="delReplyAuthor">—</strong>?</p>
+      <div class="modal-footer">
+        <button class="btn btn-outline delr-close">Cancel</button>
+        <button class="btn btn-danger" id="confirmDelReplyBtn">Delete Reply</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/js/config.js"></script>
+  <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/moderator.js"></script>
+</body>
+</html>

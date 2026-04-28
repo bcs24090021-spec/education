@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin | Manage Courses</title>
+    <meta name="description" content="Admin panel to manage courses, upload lecture videos, notes, and quizzes." />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+    <link rel="stylesheet" href="./assets/css/admin-bookstore.css" />
+    <link rel="stylesheet" href="./assets/css/admin-courses.css" />
+  </head>
+  <body>
+
+    <header class="top-nav">
+      <div class="container top-nav-inner">
+        <div class="brand">
+          Education Hub <small>Admin — Courses</small>
+        </div>
+        <nav class="nav-links">
+          <a class="nav-link" href="./index.html">Home</a>
+          <a class="nav-link" href="./courses.html">Courses</a>
+          <a class="nav-link" href="./admin.html">Dashboard</a>
+          <a class="nav-link active" href="./admin-courses.html">Course Admin</a>
+        </nav>
+        <div class="admin-identity">
+          <span class="admin-badge">🛡 Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+
+        <!-- Page header -->
+        <div class="admin-page-header">
+          <div>
+            <h1>Manage Courses</h1>
+            <p class="muted">Create courses, upload lecture videos, notes PDFs, and quizzes. Students see everything in real time.</p>
+          </div>
+          <div class="admin-stats-row">
+            <div class="astat"><strong id="sTotalCourses">0</strong><span>Courses</span></div>
+            <div class="astat"><strong id="sTotalVideos">0</strong><span>Videos</span></div>
+            <div class="astat"><strong id="sTotalNotes">0</strong><span>Notes</span></div>
+            <div class="astat"><strong id="sTotalQuizzes">0</strong><span>Quizzes</span></div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-tab="tabCourses">
+            📚 All Courses
+          </button>
+          <button class="admin-tab" data-tab="tabContent">
+            🎬 Upload Content
+          </button>
+        </div>
+
+        <!-- ====== TAB: COURSES LIST ====== -->
+        <div id="tabCourses" class="admin-panel">
+          <div class="panel-toolbar">
+            <div class="search-wrap" style="flex:1;max-width:360px;">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="courseSearch" type="text" placeholder="Search courses…" />
+            </div>
+            <select id="courseSubjectFilter" style="width:auto;min-width:160px;">
+              <option value="">All Subjects</option>
+            </select>
+            <button id="addCourseBtn" class="btn btn-primary" style="white-space:nowrap;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              New Course
+            </button>
+          </div>
+
+          <p id="coursesMsg" class="message" style="display:none;"></p>
+
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Subject</th>
+                  <th>Instructor</th>
+                  <th style="text-align:center;">Videos</th>
+                  <th style="text-align:center;">Notes</th>
+                  <th style="text-align:center;">Quizzes</th>
+                  <th>Status</th>
+                  <th style="text-align:center;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="courseTableBody">
+                <tr><td colspan="8" class="table-loading"><span class="spinner-inline"></span> Loading courses…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ====== TAB: UPLOAD CONTENT ====== -->
+        <div id="tabContent" class="admin-panel" style="display:none;">
+          <div class="upload-layout">
+
+            <!-- Left: Course selector + content list -->
+            <div class="upload-left">
+              <div class="panel card" style="padding:0;overflow:hidden;">
+                <div class="dash-card-header" style="padding:20px 24px;">
+                  <h3 class="dash-card-title">📋 Course Modules</h3>
+                  <select id="contentCourseSelect" style="width:auto;min-width:180px;">
+                    <option value="">— Select a course —</option>
+                  </select>
+                </div>
+                <div id="contentModuleList" style="padding:16px 20px; display:flex; flex-direction:column; gap:10px; min-height:200px;">
+                  <p class="muted" style="text-align:center;padding:32px 0;font-size:0.9rem;">Select a course to view its content.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Upload form -->
+            <div class="upload-right">
+              <div class="panel card" style="padding:28px;">
+                <h3 style="margin:0 0 20px; font-size:1.1rem;">➕ Upload New Content</h3>
+
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                  <div class="form-group">
+                    <label for="uploadCourse">Target Course *</label>
+                    <select id="uploadCourse">
+                      <option value="">— Select a course —</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="uploadType">Content Type *</label>
+                    <div class="type-tabs" id="typeTabs">
+                      <button class="type-tab active" data-type="video">🎬 Video</button>
+                      <button class="type-tab" data-type="note">📄 Notes</button>
+                      <button class="type-tab" data-type="quiz">🧪 Quiz</button>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="uploadTitle">Title *</label>
+                    <input id="uploadTitle" type="text" placeholder="e.g. Lecture 3: Sorting Algorithms" />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="uploadWeek">Week / Module</label>
+                    <input id="uploadWeek" type="text" placeholder="e.g. Week 3 or Module 5" />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="uploadDesc">Description</label>
+                    <textarea id="uploadDesc" rows="2" style="resize:vertical;" placeholder="Brief description of this content…"></textarea>
+                  </div>
+
+                  <!-- VIDEO fields -->
+                  <div id="videoFields">
+                    <div class="form-group">
+                      <label for="uploadVideoUrl">Video URL *</label>
+                      <input id="uploadVideoUrl" type="url" placeholder="YouTube / Vimeo URL or /uploads/video.mp4" />
+                    </div>
+                    <div class="form-group">
+                      <label for="uploadDuration">Duration</label>
+                      <input id="uploadDuration" type="text" placeholder="e.g. 42 min" />
+                    </div>
+                  </div>
+
+                  <!-- NOTES fields -->
+                  <div id="notesFields" style="display:none;">
+                    <div class="form-group">
+                      <label>Upload PDF File</label>
+                      <div class="file-drop" id="fileDrop">
+                        <input id="fileInput" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" hidden />
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <p id="fileDropLabel" style="margin:8px 0 0;">Click to browse or drag & drop</p>
+                        <span class="muted" style="font-size:0.8rem;">PDF, DOC, DOCX, PPT (max 50 MB)</span>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label for="uploadNoteUrl">Or enter URL</label>
+                      <input id="uploadNoteUrl" type="url" placeholder="https://… (direct PDF link)" />
+                    </div>
+                  </div>
+
+                  <!-- QUIZ fields -->
+                  <div id="quizFields" style="display:none;">
+                    <div class="form-group">
+                      <label>Quiz Questions</label>
+                      <div id="quizQnA" style="display:flex; flex-direction:column; gap:12px;"></div>
+                      <button type="button" id="addQuestionBtn" class="btn btn-outline" style="margin-top:8px;padding:8px 14px;font-size:0.85rem;gap:6px;">
+                        + Add Question
+                      </button>
+                    </div>
+                    <div class="form-group">
+                      <label for="uploadQuizTime">Time Limit</label>
+                      <input id="uploadQuizTime" type="text" placeholder="e.g. 30 minutes" />
+                    </div>
+                  </div>
+
+                  <p id="uploadMsg" class="message" style="display:none;"></p>
+
+                  <button id="uploadBtn" class="btn btn-primary" style="gap:8px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Publish Content
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ====== ADD / EDIT COURSE MODAL ====== -->
+    <div id="courseModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true">
+      <div class="modal-box" style="max-width:580px;">
+        <div class="modal-header">
+          <h2 id="courseModalTitle">New Course</h2>
+          <button id="closeCourseModal" class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body" style="gap:16px;">
+          <div class="form-grid">
+            <div class="form-group" style="grid-column:1/-1;">
+              <label for="cName">Course Name *</label>
+              <input id="cName" type="text" placeholder="e.g. Introduction to Programming" required />
+            </div>
+            <div class="form-group">
+              <label for="cCode">Course Code *</label>
+              <input id="cCode" type="text" placeholder="e.g. CS101" required />
+            </div>
+            <div class="form-group">
+              <label for="cSubject">Subject *</label>
+              <input id="cSubject" type="text" placeholder="e.g. Computer Science" list="subjectList" required />
+              <datalist id="subjectList">
+                <option value="Computer Science"/>
+                <option value="Mathematics"/>
+                <option value="Business"/>
+                <option value="Engineering"/>
+                <option value="Medicine"/>
+                <option value="Law"/>
+                <option value="Economics"/>
+                <option value="Physics"/>
+                <option value="Chemistry"/>
+              </datalist>
+            </div>
+            <div class="form-group">
+              <label for="cInstructor">Instructor</label>
+              <input id="cInstructor" type="text" placeholder="e.g. Dr. Ahmad Faiz" />
+            </div>
+            <div class="form-group">
+              <label for="cCredits">Credit Hours</label>
+              <input id="cCredits" type="number" placeholder="e.g. 3" min="1" max="6" />
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label for="cDesc">Description</label>
+              <textarea id="cDesc" rows="3" style="resize:vertical;" placeholder="Brief course description…"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="cStatus">Status</label>
+              <select id="cStatus">
+                <option value="active">Active</option>
+                <option value="draft">Draft</option>
+                <option value="archived">Archived</option>
+              </select>
+            </div>
+          </div>
+          <p id="courseModalMsg" class="message" style="display:none;"></p>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelCourseModal" class="btn btn-outline">Cancel</button>
+          <button id="saveCourseBtn" class="btn btn-primary">
+            <span id="saveCourseLabel">Create Course</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== DELETE COURSE MODAL ====== -->
+    <div id="delCourseModal" class="modal-overlay" style="display:none;" role="dialog">
+      <div class="modal-box" style="max-width:420px;">
+        <div class="modal-header">
+          <h2 style="color:#f87171;">⚠ Delete Course</h2>
+          <button class="modal-close delc-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>Delete <strong id="delCourseName">this course</strong> and all its content?</p>
+          <p class="muted" style="font-size:0.88rem;">This cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline delc-close">Cancel</button>
+          <button id="confirmDelCourse" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CONTENT DETAIL MODAL (view/delete) ====== -->
+    <div id="contentModal" class="modal-overlay" style="display:none;" role="dialog">
+      <div class="modal-box" style="max-width:520px;">
+        <div class="modal-header">
+          <h2 id="contentModalTitle">Content Details</h2>
+          <button id="closeContentModal" class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body" id="contentModalBody" style="gap:14px;">
+        </div>
+        <div class="modal-footer">
+          <button id="deleteContentBtn" class="btn btn-danger btn-icon">🗑 Remove</button>
+          <button id="closeContentModalBtn" class="btn btn-outline">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./assets/js/config.js"></script>
+    <script src="./assets/js/api.js"></script>
+    <script src="./assets/js/admin-courses.js"></script>
+  </body>
+</html>

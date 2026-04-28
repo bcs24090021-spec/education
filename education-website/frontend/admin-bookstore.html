@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin | Bookstore Management</title>
+    <meta name="description" content="Admin panel to manage bookstore inventory and view student purchase records." />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+    <link rel="stylesheet" href="./assets/css/bookstore-extra.css" />
+    <link rel="stylesheet" href="./assets/css/admin-bookstore.css" />
+  </head>
+  <body>
+
+    <!-- ===== NAV ===== -->
+    <header class="top-nav">
+      <div class="container top-nav-inner">
+        <div class="brand">
+          Education Hub
+          <small>Admin — Bookstore</small>
+        </div>
+        <nav class="nav-links">
+          <a class="nav-link" href="./index.html">Home</a>
+          <a class="nav-link" href="./bookstore.html">Bookstore</a>
+          <a class="nav-link" href="./admin.html">Dashboard</a>
+          <a class="nav-link active" href="./admin-bookstore.html">Book Admin</a>
+        </nav>
+        <!-- Admin identity indicator -->
+        <div class="admin-identity">
+          <span class="admin-badge">🛡 Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+
+        <!-- ===== PAGE HEADER ===== -->
+        <div class="admin-page-header">
+          <div>
+            <h1>Bookstore Management</h1>
+            <p class="muted">Add books, update inventory, and review all student orders.</p>
+          </div>
+          <div class="admin-stats-row" id="adminStatsRow">
+            <div class="astat"><strong id="statTotalBooks">—</strong><span>Books</span></div>
+            <div class="astat"><strong id="statTotalOrders">—</strong><span>Orders</span></div>
+            <div class="astat"><strong id="statTotalRevenue">—</strong><span>Revenue</span></div>
+            <div class="astat"><strong id="statLowStock">—</strong><span>Low Stock</span></div>
+          </div>
+        </div>
+
+        <!-- ===== TABS ===== -->
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-tab="books" id="tabBooks">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            </svg>
+            Manage Books
+          </button>
+          <button class="admin-tab" data-tab="orders" id="tabOrders">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            Order Records
+          </button>
+        </div>
+
+        <!-- ===== BOOKS TAB ===== -->
+        <div id="panelBooks" class="admin-panel">
+          <div class="panel-toolbar">
+            <div class="search-wrap" style="flex:1; max-width:340px;">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input id="bookSearch" type="text" placeholder="Search books…" />
+            </div>
+            <select id="bookCategoryFilter" style="width:auto;min-width:160px;">
+              <option value="">All Categories</option>
+            </select>
+            <select id="bookStockFilter" style="width:auto;min-width:150px;">
+              <option value="">All Stock</option>
+              <option value="low">Low Stock (≤ 3)</option>
+              <option value="out">Out of Stock</option>
+              <option value="in">In Stock</option>
+            </select>
+            <button id="addBookBtn" class="btn btn-primary" style="white-space:nowrap;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add New Book
+            </button>
+          </div>
+
+          <p id="booksStatusMsg" class="message" style="display:none;"></p>
+
+          <div id="booksTableWrap" class="table-wrap">
+            <table id="booksTable" class="admin-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Author</th>
+                  <th>Category</th>
+                  <th>Price (RM)</th>
+                  <th>Stock</th>
+                  <th>ISBN</th>
+                  <th style="text-align:center;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="booksTableBody">
+                <tr><td colspan="7" class="table-loading">
+                  <span class="spinner-inline"></span> Loading books…
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== ORDERS TAB ===== -->
+        <div id="panelOrders" class="admin-panel" style="display:none;">
+          <div class="panel-toolbar">
+            <div class="search-wrap" style="flex:1; max-width:340px;">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input id="orderSearch" type="text" placeholder="Search by Order ID or student…" />
+            </div>
+            <select id="orderStatusFilter" style="width:auto;min-width:160px;">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <button id="refreshOrdersBtn" class="btn btn-outline" style="white-space:nowrap;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+              </svg>
+              Refresh
+            </button>
+          </div>
+
+          <p id="ordersStatusMsg" class="message" style="display:none;"></p>
+
+          <div id="ordersTableWrap" class="table-wrap">
+            <table id="ordersTable" class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Student</th>
+                  <th>Items</th>
+                  <th>Total (RM)</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th style="text-align:center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <tr><td colspan="7" class="table-loading">
+                  <span class="spinner-inline"></span> Loading orders…
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ===== ADD / EDIT BOOK MODAL ===== -->
+    <div id="bookModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle" style="display:none;">
+      <div class="modal-box" style="max-width:600px;">
+        <div class="modal-header">
+          <h2 id="bookModalTitle">Add New Book</h2>
+          <button id="closeBookModal" class="modal-close" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body" style="gap:20px;">
+          <div class="form-grid">
+            <div class="form-group" style="grid-column:1/-1;">
+              <label for="fTitle">Book Title *</label>
+              <input id="fTitle" type="text" placeholder="e.g. Advanced Mathematics for Engineers" required />
+            </div>
+            <div class="form-group">
+              <label for="fAuthor">Author *</label>
+              <input id="fAuthor" type="text" placeholder="e.g. Dr. Alan Turing" required />
+            </div>
+            <div class="form-group">
+              <label for="fCategory">Category *</label>
+              <input id="fCategory" type="text" placeholder="e.g. Mathematics" list="categoryList" required />
+              <datalist id="categoryList">
+                <option value="Mathematics"/>
+                <option value="Computer Science"/>
+                <option value="Chemistry"/>
+                <option value="Economics"/>
+                <option value="Engineering"/>
+                <option value="Medicine"/>
+                <option value="History"/>
+                <option value="Law"/>
+                <option value="Physics"/>
+                <option value="Biology"/>
+                <option value="General"/>
+              </datalist>
+            </div>
+            <div class="form-group">
+              <label for="fPrice">Price (RM) *</label>
+              <input id="fPrice" type="number" placeholder="e.g. 99.90" min="0" step="0.01" required />
+            </div>
+            <div class="form-group">
+              <label for="fStock">Stock Quantity *</label>
+              <input id="fStock" type="number" placeholder="e.g. 50" min="0" step="1" required />
+            </div>
+            <div class="form-group">
+              <label for="fIsbn">ISBN</label>
+              <input id="fIsbn" type="text" placeholder="e.g. 978-3-16-148410-0" />
+            </div>
+            <div class="form-group">
+              <label for="fPublisher">Publisher</label>
+              <input id="fPublisher" type="text" placeholder="e.g. Academic Press" />
+            </div>
+            <div class="form-group">
+              <label for="fYear">Year Published</label>
+              <input id="fYear" type="number" placeholder="e.g. 2024" min="1900" max="2099" />
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label for="fDescription">Description</label>
+              <textarea id="fDescription" rows="3" placeholder="Short description of the book…" style="resize:vertical;"></textarea>
+            </div>
+          </div>
+          <p id="bookFormMsg" class="message" style="display:none;"></p>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelBookModal" class="btn btn-outline">Cancel</button>
+          <button id="saveBookBtn" class="btn btn-primary">
+            <span id="saveBookLabel">Add Book</span>
+            <svg id="saveBookSpinner" class="spinner hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ORDER DETAIL MODAL ===== -->
+    <div id="orderModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle" style="display:none;">
+      <div class="modal-box" style="max-width:580px;">
+        <div class="modal-header">
+          <h2 id="orderModalTitle">Order Details</h2>
+          <button id="closeOrderModal" class="modal-close" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body" style="gap:20px;" id="orderModalBody">
+          <!-- populated by JS -->
+        </div>
+        <div class="modal-footer">
+          <button id="closeOrderModalBtn" class="btn btn-outline">Close</button>
+          <button id="markCompletedBtn" class="btn btn-success">Mark Completed</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DELETE CONFIRM MODAL ===== -->
+    <div id="deleteModal" class="modal-overlay" role="dialog" aria-modal="true" style="display:none;">
+      <div class="modal-box" style="max-width:440px;">
+        <div class="modal-header">
+          <h2 style="color:#f87171;">⚠ Delete Book</h2>
+          <button class="modal-close del-close" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>Are you sure you want to delete <strong id="deleteBookTitle">"..."</strong>?</p>
+          <p class="muted" style="font-size:0.9rem;">This action cannot be undone. Any associated order records will remain.</p>
+          <p id="deleteMsg" class="message" style="display:none;"></p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline del-close">Cancel</button>
+          <button id="confirmDeleteBtn" class="btn btn-danger">
+            <span id="deleteLabel">Delete Book</span>
+            <svg id="deleteSpinner" class="spinner hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./assets/js/config.js"></script>
+    <script src="./assets/js/api.js"></script>
+    <script src="./assets/js/copy.js"></script>
+    <script src="./assets/js/admin-bookstore.js"></script>
+  </body>
+</html>
